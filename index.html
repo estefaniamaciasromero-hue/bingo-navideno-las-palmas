@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bingo urbano navideño Las Palmas</title>
-<meta name="claude:search" content="Bingo urbano navideño con tres partidas para dos jugadores por Vegueta, Triana y San Telmo. Cada jugador abre su propio cartón de 5x5 en el móvil, tacha pruebas encontradas por la calle con un sello, añade una foto y descubre un dato curioso de cada lugar. Estilo de Navidad con nieve, estrellas doradas y árbol en la casilla libre. Marcador compartido en directo y fin de partida a las 20:00.">
+<meta name="claude:search" content="Bingo urbano navideño con tres partidas para dos jugadores por Vegueta, Triana y San Telmo. Cada jugador abre su propio cartón de 5x5 en el móvil, tacha pruebas encontradas por la calle con un sello, añade una foto y descubre un dato curioso de cada lugar. Estilo de Navidad con nieve, estrellas doradas y árbol en la casilla libre. Partida conectada entre dos móviles con marcador en directo y fin de partida a las 20:00.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,7 @@ h1{font:400 30px/1.05 Bungee,Rubik,sans-serif;margin:0;color:var(--sun)}
 .pl small{opacity:.8;font-size:13px}
 .lead{margin:10px 0 0;font-weight:600;font-size:15px;min-height:1.5em}
 .clock{font-size:14px;opacity:.85}
+.sala{background:var(--sea2);border:2px solid #ffffff33;border-radius:14px;padding:12px 14px;margin-top:12px;text-align:left}.sala p{margin:6px 0}.sala .row{display:flex;gap:8px;margin-top:8px}.sala input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--sun);min-height:44px;text-transform:uppercase}.sala .btn{background:var(--sun);color:var(--ink)}.sala .btn.g{background:transparent;color:#fff;border:2px solid #ffffff66}
 </style>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <header>
@@ -46,6 +47,7 @@ h1{font:400 30px/1.05 Bungee,Rubik,sans-serif;margin:0;color:var(--sun)}
   </div>
   <p class="lead" id="lead"></p>
   <p class="clock" id="clock"></p>
+  <div class="sala" id="sala" hidden></div>
 </header>
 
 <style>
@@ -377,9 +379,60 @@ function clock(){
   const now=new Date(),end=new Date();end.setHours(20,0,0,0);const m=Math.max(0,Math.round((end-now)/60000));
   $('clock').textContent=`⏰ Quedan ${Math.floor(m/60)} h ${m%60} min (fin a las 20:00)`;
 }
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const clean=c=>(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24);
+let sala=clean(new URLSearchParams(location.search).get('sala')||ls.get('bingo-sala'));
+const DEV=ls.get('bingo-dev')||(()=>{const d=Math.random().toString(36).slice(2,10);ls.set('bingo-dev',d);return d})();
+let es=null,rivalReady=false,conn=false,other=null;
+const rival=()=>me==='ella'?'el':'ella',TOPIC=()=>'bingo-lpgc-'+sala.toLowerCase(),LINK=()=>location.origin+location.pathname+'?sala='+sala;
+function mkCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(6));let s='';for(const x of r)s+=a[x%a.length];return 'NAVIDAD-'+s}
+function setSala(c){sala=c;ls.set('bingo-sala',c);history.replaceState(null,'',location.pathname+'?sala='+c);salaUI();sync()}
+function salaUI(){
+  const el=$('sala');if(IN_CLAUDE){el.hidden=true;return}el.hidden=false;
+  if(!sala){
+    el.innerHTML='<b>📡 Jugad conectados</b><p>Crea una partida y pásale el enlace al otro: veréis los puntos y las líneas de los dos en directo.</p><button class="btn" id="mk">✨ Crear partida conectada</button><div class="row"><input id="code" maxlength="24" placeholder="¿Tienes un código?" aria-label="Código de partida"><button class="btn" id="join">Unirme</button></div>';
+    $('mk').onclick=()=>setSala(mkCode());
+    $('join').onclick=()=>{const c=clean($('code').value);if(c.length>=6)setSala(c);else $('code').focus()};
+  }else{
+    el.innerHTML='<b id="st">⏳ Conectando…</b><p>Código de la partida: <strong id="sc"></strong></p><button class="btn" id="go" hidden></button><div class="row"><button class="btn" id="cp">📋 Copiar enlace para el otro</button><button class="btn g" id="out">Salir</button></div><p id="cpm" style="font-size:14px;overflow-wrap:anywhere"></p>';
+    $('sc').textContent=sala;
+    $('cp').onclick=()=>{const l=LINK();try{navigator.clipboard.writeText(l).then(()=>{$('cpm').textContent='✅ Enlace copiado. Pégalo en un mensaje al otro.'}).catch(()=>{$('cpm').textContent=l})}catch(e){$('cpm').textContent=l}};
+    $('out').onclick=()=>{es&&es.close();ls.del('bingo-sala');sala='';history.replaceState(null,'',location.pathname);conn=false;salaUI()};
+    $('go').onclick=()=>{if(!other)return;const nr=other.r;for(let k=0;k<24;k++)ls.del('bingo3-foto-'+nr+'-'+me+'-'+k);ls.del('bingo3-'+nr+'-'+me);ls.set('bingo3-ronda',nr);location.reload()};
+    status();
+  }
+}
+function status(){
+  if(!sala||IN_CLAUDE||!$('st'))return;const r=rival(),g=$('go');
+  if(!conn){$('st').textContent='🔴 Sin conexión… reintentando';g.hidden=true;return}
+  if(other){$('st').textContent='⚠️ '+nm(r)+' está jugando la partida '+(other.r+1);g.textContent='Ir a la partida '+(other.r+1);g.hidden=false;return}
+  g.hidden=true;$('st').textContent=names[r]?'🟢 Conectados con '+names[r]:'🟢 Conectado · esperando a que entre el otro';
+}
+function pub(){
+  if(!sala||IN_CLAUDE||!me)return;const s=state[me];
+  try{fetch('https://ntfy.sh/'+TOPIC(),{method:'POST',body:JSON.stringify({v:1,d:DEV,p:me,n:myName||'',r:ronda,m:s.marks,s:s.start,h:s.h??null,t:s.t||0})}).catch(()=>{})}catch(e){}
+}
+function sync(){
+  if(!sala||IN_CLAUDE||!me||typeof EventSource==='undefined')return;
+  es&&es.close();rivalReady=false;
+  es=new EventSource('https://ntfy.sh/'+TOPIC()+'/sse?since=12h');
+  es.onopen=()=>{conn=true;status();setTimeout(()=>{rivalReady=true},2500);pub()};
+  es.onerror=()=>{conn=false;status()};
+  es.onmessage=e=>{
+    let x;try{x=JSON.parse(JSON.parse(e.data).message)}catch(_){return}
+    if(!x||x.v!==1||x.d===DEV||!CARDS[x.p]||x.p===me)return;
+    if(typeof x.n==='string'&&x.n)names[x.p]=x.n.slice(0,20);
+    if(x.r!==ronda){other={r:Math.min(2,Math.max(0,x.r|0))};status();board();return}
+    other=null;
+    const valid=(Array.isArray(x.m)?x.m:[]).filter(k=>Number.isInteger(k)&&k>=0&&k<24);
+    if((x.t||0)>=(state[x.p].t||0))state[x.p]={marks:valid,start:typeof x.s==='string'?x.s:null,h:Number.isInteger(x.h)?x.h:null,t:x.t||0};
+    if(!rivalReady)lastLines[x.p]=-1;
+    board();status();
+  };
+}
 function save(){
   const s=state[me];s.t=Date.now();ls.set(K(me),s);
-  if(db)db.doc(DK(me)).set({marks:s.marks,start:s.start,h:s.h??null,n:myName||'',t:s.t}).catch(()=>{});
+  pub();if(db)db.doc(DK(me)).set({marks:s.marks,start:s.start,h:s.h??null,n:myName||'',t:s.t}).catch(()=>{});
 }
 function openSheet(k){
   open=k;const [lv,txt,kind,dato]=CARDS[me][k],on=state[me].marks.includes(k),ph=ls.get(FK(me,k));
@@ -423,7 +476,7 @@ function start(){
   $('chooser').hidden=true;$('carton').parentElement.hidden=false;$('extra').hidden=false;
   for(const p of ['ella','el']){const l=ls.get(K(p));if(l&&Array.isArray(l.marks))state[p]=l}
   render();setInterval(()=>{clock();if(locked())$('carton').classList.add('locked')},30000);
-  connect();
+  connect();salaUI();sync();
 }
 async function connect(){
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
