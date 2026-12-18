@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo urbano navideño Las Palmas</title>
+<meta name="claude:search" content="Bingo urbano navideño para dos jugadores por Vegueta, Triana y San Telmo. Cada jugador abre su propio cartón de 5x5 en el móvil, tacha pruebas encontradas por la calle con un sello, añade una foto y descubre un dato curioso de cada lugar. Estilo de Navidad con nieve, estrellas doradas y árbol en la casilla libre. Marcador compartido en directo y fin de partida a las 20:00.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#a4161a,#4a0709);--sea2:light-dark(#7a0e12,#2b0305);--pine:#146b3a;--sun:#f2c14e;--red:#c1121f;--card:light-dark(#fffdf6,#f4efe2);--ink:#14213d;--f:#2a9d4b;--m:#f08a24;--d:#d62839}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:34px 16px 8px;max-width:560px;margin:auto;text-align:center}
+.lights{position:fixed;top:0;left:0;right:0;height:30px;display:flex;justify-content:space-around;z-index:5;pointer-events:none;background:linear-gradient(#0000 6px,#1b4332 6px 8px,#0000 8px)}
+.lights i{width:11px;height:17px;margin-top:7px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:tw 1.4s ease-in-out infinite alternate}
+.lights i:nth-child(4n+1){--c:#ffd60a}.lights i:nth-child(4n+2){--c:#2dc653;animation-delay:.35s}.lights i:nth-child(4n+3){--c:#4cc9f0;animation-delay:.7s}.lights i:nth-child(4n){--c:#fff;animation-delay:1s}
+@keyframes tw{from{opacity:.35;box-shadow:none}}
+.deco{font-size:26px;letter-spacing:6px;margin:0 0 4px}
+h1{font:400 30px/1.05 Bungee,Rubik,sans-serif;margin:0;color:var(--sun)}
+.sub{margin:4px 0 0;opacity:.85;font-size:15px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pl{background:var(--sea2);border-radius:14px;padding:10px 12px;border:2px solid #ffffff33;text-align:left}
+.pl.me{border-color:var(--sun)}.pl{position:relative}.pl.win::after{content:"🎅";position:absolute;top:-14px;right:-4px;font-size:30px;transform:rotate(12deg)}
+.pl b{display:block;font:400 28px/1.1 Bungee,sans-serif}
+.pl small{opacity:.8;font-size:13px}
+.lead{margin:10px 0 0;font-weight:600;font-size:15px;min-height:1.5em}
+.clock{font-size:14px;opacity:.85}
+</style>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<header>
+  <p class="deco" aria-hidden="true">🎄🎁⭐🎁🎄</p>
+  <h1>Bingo urbano<br>navideño</h1>
+  <p class="sub">¡Feliz Navidad desde Las Palmas!<br>Vegueta · Triana · San Telmo</p>
+  <div class="score">
+    <div class="pl" id="pl-ella"><small>👩 Cartón de ella</small><b id="pts-ella">0</b><small id="ln-ella">0 líneas</small></div>
+    <div class="pl" id="pl-el"><small>👨 Cartón de él</small><b id="pts-el">0</b><small id="ln-el">0 líneas</small></div>
+  </div>
+  <p class="lead" id="lead"></p>
+  <p class="clock" id="clock"></p>
+</header>
+
+<style>
+main{max-width:560px;margin:auto;padding:0 12px 30px}
+.carton{background:var(--card);color:var(--ink);border-radius:18px;padding:12px 10px 14px;box-shadow:0 10px 30px #0006;position:relative;border:6px solid var(--pine);outline:2px dashed var(--sun);outline-offset:-12px}
+.carton::before,.carton::after{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle at 8px 0,var(--sea) 6px,transparent 6.5px) 0 0/16px 10px repeat-x}
+.carton::before{top:-1px}.carton::after{bottom:-1px;transform:scaleY(-1)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;padding:6px 6px 10px;border-bottom:2px dashed #14213d33;margin-bottom:10px}
+.ch strong{font:400 20px Bungee,sans-serif;color:var(--red)}.ch strong::after{content:" 🎅"}
+.ch span{font-size:13px;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.c{position:relative;min-height:104px;border:2px solid #14213d;border-radius:8px;background:#fff;padding:4px 3px 3px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;color:var(--ink)}
+.c .n{font:400 13px Bungee,sans-serif;line-height:1}
+.c .em{font-size:22px;line-height:1.1;margin-top:2px}.c .t{font-size:9.5px;line-height:1.12;margin-top:1px;font-weight:600;hyphens:auto;overflow-wrap:break-word}
+.c .dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%}
+.c.f .dot{background:var(--f)}.c.m .dot{background:var(--m)}.c.d .dot{background:var(--d)}
+.c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.c .st{position:absolute;inset:6%;display:grid;place-items:center;align-content:center;color:var(--red);font:400 10px/1 Bungee,sans-serif;text-align:center;transform:rotate(-14deg) scale(0);opacity:0;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s;background:radial-gradient(circle,#fff8 0 30%,transparent 70%)}.c .st b{display:block;font-size:34px;color:var(--sun);text-shadow:0 0 0 #000,1px 1px 0 #7a4b00,-1px -1px 0 #7a4b00,1px -1px 0 #7a4b00,-1px 1px 0 #7a4b00;margin-bottom:-4px}
+.c.on .st{transform:rotate(-14deg) scale(1);opacity:1}
+.c.free{background:var(--pine);border-color:var(--ink);color:#fff}
+.c.free .n{font-size:22px;margin:auto 0 0}.c.free .t{margin-bottom:auto}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;margin-top:12px;color:var(--ink)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.locked .c:not(.free){filter:grayscale(.4)}
+</style>
+<main>
+  <div class="carton" id="carton">
+    <div class="ch"><strong id="who">Cartón</strong><span id="count">0/24</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><i style="background:var(--f)"></i>Fácil 1</span><span><i style="background:var(--m)"></i>Media 2</span><span><i style="background:var(--d)"></i>Difícil 3</span></div>
+  </div>
+</main>
+
+<style>
+.box{max-width:560px;margin:0 auto;padding:0 16px 40px}
+.box h2{font:400 18px Bungee,sans-serif;color:var(--sun);margin:18px 0 6px}
+.box ul{margin:0;padding-left:20px}.box li{margin:3px 0}
+.lines{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:13px}
+.lines span{background:var(--sea2);border-radius:8px;padding:5px 6px;text-align:center}
+.lines span.ok{background:var(--pine);color:#fff!important;color:var(--ink);font-weight:800}
+.btn{border:0;border-radius:12px;padding:12px 16px;min-height:44px;font-weight:800}
+.ghost{background:transparent;color:#fff;border:2px solid #ffffff66}
+.pick{display:grid;gap:12px;margin-top:16px}
+.pick .btn{background:var(--sun);color:var(--ink);font-size:18px}
+</style>
+<section class="box" id="extra">
+  <h2>Líneas</h2>
+  <div class="lines" id="lines"></div>
+  <h2>Reglas</h2>
+  <ul>
+    <li>Fácil 1 punto, media 2, difícil 3.</li>
+    <li>Cada línea completa (fila, columna o diagonal): +5 puntos.</li>
+    <li>La estrella del centro viene tachada.</li>
+    <li>Foto para validar cada casilla; mejor sin caras de desconocidos.</li>
+    <li>Los «¿Sabías que…?» se desbloquean al tachar la casilla.</li><li>En las pruebas de ropa, foto de la prenda o de espaldas.</li><li>A las 20:00 los cartones se cierran. Máximo: 111 puntos.</li>
+    <li>Nada de cambiar las pruebas a mitad de partida.</li>
+  </ul>
+  <p style="margin-top:20px"><button class="btn ghost" id="reset">Reiniciar mi cartón</button></p>
+  <div id="confirm" hidden style="background:var(--card);color:var(--ink);border-radius:14px;padding:14px;margin-top:10px"><p style="margin:0 0 10px;font-weight:600">¿Borrar todas tus casillas y fotos y empezar de cero?</p><div class="acts" style="margin:0"><button class="btn mark" id="yes">Sí, reiniciar</button><button class="btn close" id="no" style="grid-column:auto">Cancelar</button></div></div>
+</section>
+
+<section class="box" id="chooser" hidden>
+  <h2>¿Quién eres?</h2>
+  <p>Elige tu cartón. Se quedará guardado en este móvil.</p>
+  <div class="pick"><button class="btn" data-p="ella">👩 Soy ella</button><button class="btn" data-p="el">👨 Soy él</button></div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.panel{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.panel .lv{font-size:13px;font-weight:800}
+.panel h3{font:400 22px/1.15 Bungee,sans-serif;margin:6px 0 10px}
+.panel .dato{background:#fff;border-left:5px solid var(--sun);border-radius:10px;padding:12px;font-size:16px}
+.panel .dato b{display:block;margin-bottom:4px}
+.panel img{width:100%;border-radius:12px;margin-top:12px;max-height:260px;object-fit:cover}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mark{background:var(--red);color:#fff}.photo{background:var(--sea);color:#fff}
+.close{background:#14213d14;color:var(--ink);grid-column:1/-1}
+.toast:empty{visibility:hidden}.toast{position:fixed;left:50%;top:36px;transform:translate(-50%,-150%);background:var(--sun);color:var(--ink);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 8px 20px #0005;transition:transform .3s;z-index:10;text-align:center;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="s-t">
+    <div class="lv" id="s-lv"></div>
+    <h3 id="s-t"></h3>
+    <div class="dato"><b id="s-k"></b><span id="s-d"></span></div>
+    <img id="s-img" alt="Foto de la prueba" hidden>
+    <div class="acts">
+      <button class="btn mark" id="s-mark">Tachar</button>
+      <label class="btn photo" style="display:grid;place-items:center">📸 Foto<input type="file" accept="image/*" capture="environment" id="s-file" hidden></label>
+      <button class="btn close" id="s-close">Volver al cartón</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<style>@keyframes cf{from{top:-10px}to{top:105vh;transform:rotate(720deg)}}.cf{position:fixed;top:-10px;width:9px;height:14px;z-index:20;pointer-events:none;animation:cf 2.4s ease-in forwards}#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}#snow i{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,105vh)}}header,main,.box{position:relative;z-index:2}</style>
+<div id="snow" aria-hidden="true"></div>
+
+<script>
+{
+const F='f',M='m',D='d',SAB='¿Sabías que…?',PIS='Pista';
+const CARDS={
+ella:[
+[F,'Uno de los perros de Santa Ana',SAB,'Son ocho perros de hierro fundido frente a la Catedral, en la plaza desde 1895. El escritor Víctor Doreste le puso nombre a cada uno en su fábula «Faycán».','🐕'],
+[M,'Ermita de San Antonio Abad',SAB,'Aquí nació la ciudad: en 1478 se fundó el Real de Las Palmas en esta plaza. Fue la primera iglesia y sede de la catedral hasta 1500. Dicen que Colón rezó aquí.','⛪'],
+[D,'Iniciales «A.J.» en un perro de Santa Ana',SAB,'Son las iniciales del escultor francés Alfred Jacquemart. Todavía hoy nadie sabe con certeza por qué sus perros acabaron aquí.','🔍'],
+[M,'Puerta de la Casa de Colón',SAB,'Colón nunca vivió aquí: era la casa del gobernador, a quien pidió ayuda para arreglar el timón de La Pinta.','⛵'],
+[F,'Las dos torres de la Catedral',SAB,'Cuenta la leyenda que las torres ocupan el sitio de tres palmeras enormes que el conquistador Juan Rejón no taló, porque servían de faro a los barcos. De ahí, Las Palmas.','🌴'],
+[M,'Fuente de las Ranas',SAB,'Su nombre oficial es plaza Hurtado de Mendoza, por un antiguo alcalde, y está justo en la frontera entre Triana y Vegueta.','🐸'],
+[F,'Alguien tomando un barraquito',PIS,'El barraquito es el café canario por capas: leche condensada, licor, café, leche, canela y piel de limón.','☕'],
+[F,'Busto de Cairasco',SAB,'Bartolomé Cairasco de Figueroa está considerado el padre de la literatura canaria.','📜'],
+[D,'Tramo de muralla del Castillo de Mata',SAB,'La muralla marcó el límite de la ciudad del siglo XVI al XIX y seguía la actual calle Bravo Murillo. Junto al Castillo de Mata queda el único tramo conservado.','🏰'],
+[M,'Teatro Pérez Galdós',SAB,'Se llamó Nuevo Teatro y luego Tirso de Molina. Galdós, de joven, se burló de su ubicación con dibujos satíricos… y en 1902 acabaron poniéndole su nombre.','🎭'],
+[M,'Kiosco modernista de San Telmo',SAB,'Llegó desmontado pieza a pieza desde Valencia en 1924. El parque, por cierto, se llamaba antes Parque Cervantes.','🎪'],
+[D,'Una escultura de las Cuatro Estaciones',SAB,'Adornaban el Puente de Piedra que pagó el obispo Verdugo en 1815 sobre el Guiniguada. El puente desapareció, pero las esculturas se conservan.','❄️'],
+[M,'Ermita de San Telmo',SAB,'San Telmo es el patrón de los navegantes: cuando se fundó la ermita, en el siglo XVI, el mar llegaba hasta aquí.','⚓'],
+[D,'Ocho cabezas de elefante en un portal de Triana',SAB,'Están en el número 33 de la calle Mayor de Triana. El artista Felo Monzón las puso en 1956 sobre la entrada de Metharam, un antiguo comercio hindú.','🐘'],
+[D,'Raíles del antiguo tranvía',SAB,'Por Triana circuló un tranvía desde 1890 hasta mediados del siglo XX. Quedan muy pocos restos: los habéis encontrado.','🚋'],
+[M,'Reloj redondo del número 35 de Triana',SAB,'Lo diseñó el famoso relojero Juan Pflüger.','🕰️'],
+[M,'Una fuente con tejado',SAB,'La fuente de la plaza del Espíritu Santo está cubierta. Según se cuenta… para que no se moje cuando llueve.','☂️'],
+[F,'Alguien con gorro de Papá Noel',PIS,'Foto de espaldas o solo del gorro. Jo, jo, jo.','🎅'],
+[M,'Calcetines con sandalias',PIS,'Un clásico. Foto solo de los pies.','🧦'],
+[D,'Dos personas vestidas iguales',PIS,'Uniformes de trabajo no valen. Foto de espaldas.','👯'],
+[D,'Balcón esquinero de madera',PIS,'Mirad las esquinas de Vegueta: algunos balcones doblan la esquina.','🪟'],
+[M,'Ménsulas talladas bajo un balcón',PIS,'Son las piezas que sujetan el balcón por debajo. Las buenas tienen formas talladas.','🪵'],
+[D,'Aldaba con forma de mano',PIS,'Puertas antiguas de Vegueta. Buscad una mano de metal sujetando una bola.','✋'],
+[M,'Un postigo',PIS,'La puertecita que se abre dentro de un portón grande.','🚪']
+],
+el:[
+[F,'Gabinete Literario',SAB,'Antes fue el Teatro Cairasco, el primer teatro de la ciudad. La sociedad nació en 1844 y su edificio llegó a ser el más alto de su época.','📚'],
+[F,'Hotel Madrid',SAB,'Abrió como café en 1910. Gregory Peck y el equipo de «Moby Dick» se tomaron algo aquí.','🎬'],
+[D,'Vista desde lo alto de la Catedral',SAB,'Ascensor y 54 escalones hasta la torre sur. Otro secreto: el compositor Saint-Saëns vivió en la ciudad y le llamaban «el francés»… hasta que le oyeron tocar el órgano de esta Catedral.','🔭'],
+[F,'Mercado de Vegueta',SAB,'Es el mercado más antiguo de Canarias, de 1858. Ojo: solo abre por la mañana.','🍌'],
+[M,'Puerta del Museo Canario',SAB,'«Guanche» solo se refiere a los antiguos habitantes de Tenerife: a los de Gran Canaria se les llamaba canarios.','🏺'],
+[M,'Casa natal de Galdós',SAB,'Benito Pérez Galdós nació en 1843 en la calle Cano, en Triana. Hoy la casa es museo.','✒️'],
+[D,'Castillo de Mata',SAB,'Es del siglo XVI. En 1599 los hombres del holandés Van der Does lo superaron y saquearon la ciudad. Hoy es el Museo de la Ciudad y el Mar.','🏰'],
+[M,'El solar sin terminar de la Catedral',SAB,'Aunque se consagró en 1871, la Catedral se considera sin terminar: en un lateral queda un solar, con las obras paradas por restos arqueológicos.','🚧'],
+[F,'Paloma en la plaza de Santa Ana',SAB,'Esta plaza fue durante siglos el centro político, religioso y administrativo de la ciudad.','🕊️'],
+[D,'Fecha anterior a 1800 grabada en piedra',PIS,'Mirad dinteles, portadas y lápidas. Vegueta es el sitio.','📅'],
+[M,'Placa o rótulo del Guiniguada',SAB,'El barranco Guiniguada separaba Vegueta de Triana y hoy va bajo la autovía. Hubo una docena de puentes sobre él: muchos se los llevaron las riadas.','🌉'],
+[D,'Placa de Alfredo Kraus',SAB,'El gran tenor nació en una habitación de la planta alta de la Casa de Colón.','🎤'],
+[D,'Estatua de la «Bella Loreto»',SAB,'Está en la plaza de las Ranas y sobre su origen circulan dos historias que no coinciden.','💃'],
+[M,'Palacio Rodríguez Quegles',SAB,'Una joya escondida de Triana, entre las calles Pérez Galdós y Perdomo.','🏛️'],
+[M,'Casas Consistoriales',SAB,'Su fachada no es la original: el edificio se quemó en 1842. Los plenos se siguen celebrando cada mes en el Salón Dorado.','🔥'],
+[M,'«La Espiral del Viento» de Chirino',SAB,'Es una escultura de Martín Chirino, en plena calle Mayor de Triana.','🌀'],
+[F,'Alguien con jersey navideño',PIS,'Cuanto más hortera, mejor. Foto de espaldas.','🎄'],
+[M,'Diadema de reno o de duende',PIS,'Foto de espaldas o solo de la diadema.','🦌'],
+[M,'Camisa hawaiana o de flores',PIS,'En pleno diciembre. Foto de espaldas.','🌺'],
+[D,'Alguien con capa o disfrazado entero',PIS,'Superhéroe, Papá Noel completo, lo que sea. Foto de espaldas.','🦸'],
+[D,'Gárgola o canalón con forma de animal',PIS,'Mirad los tejados y los desagües de piedra.','🐉'],
+[M,'Reja con forma de corazón o de flor',PIS,'Ventanas bajas de Vegueta y Triana.','❤️'],
+[M,'Azulejo con un santo o una Virgen',PIS,'Suele estar junto a la puerta o en una esquina.','🖼️'],
+[D,'Remate de piedra con forma de piña',PIS,'En lo alto de fachadas, muros y portadas.','🍍']
+]};
+const CHEERS={f:['¡Tachada! ✨','¡Una menos! 🎄','¡Bien visto! 👀'],m:['¡Ojo de lince! 🦉','¡Eso no lo ve cualquiera! 💪','¡Dos puntos al saco! 🎁'],d:['¡¡MADRE MÍA!! 🤯','¡Eso no lo encuentra nadie! 🏆','¡Nivel experto! 🔥']};
+function party(n){const c=['#f2c14e','#c1121f','#146b3a','#fff','#4cc9f0'];for(let i=0;i<n;i++){const s=document.createElement('i');s.className='cf';s.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)`;document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+const PTS={f:1,m:2,d:3},LV={f:'🟢 Fácil · 1 punto',m:'🟠 Media · 2 puntos',d:'🔴 Difícil · 3 puntos'};
+const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(j=>i*5+j));LINES.push([0,1,2,3,4].map(j=>j*5+i))}
+LINES.push([0,6,12,18,24],[4,8,12,16,20]);
+const LNAMES=[];for(let i=1;i<=5;i++){LNAMES.push('Fila '+i,'Col. '+i)}LNAMES.push('Diag. ↘','Diag. ↙');
+const pos=k=>k<12?k:k+1; // card index -> board cell
+const $=i=>document.getElementById(i);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+function calc(p,marks){
+  const set=new Set(marks.map(pos));set.add(12);
+  let pts=0;marks.forEach(k=>pts+=PTS[CARDS[p][k][0]]);
+  const ok=LINES.map(l=>l.every(c=>set.has(c)));
+  const n=ok.filter(Boolean).length;
+  return {pts:pts+n*5,lines:n,ok};
+}
+
+let me=location.hash.slice(1);if(!CARDS[me])me=ls.get('bingo-yo');
+const state={ella:{marks:[],start:null,t:0},el:{marks:[],start:null,t:0}};
+let bingoShown=0,db=null,open=-1,lastLines={ella:-1,el:-1};
+
+function locked(){const s=state[me].start;if(!s||(state[me].h??0)>=20)return false;const t=today();return t>s||(t===s&&new Date().getHours()>=20)}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)}
+
+function render(){
+  const p=me,card=CARDS[p],marks=new Set(state[p].marks);
+  $('who').textContent=p==='ella'?'👩 Cartón de ella':'👨 Cartón de él';
+  $('count').textContent=marks.size+'/24';
+  let h='';
+  for(let c=0;c<25;c++){
+    if(c===12){h+='<div class="c free"><span class="n">🎄</span><span class="t">LIBRE</span></div>';continue}
+    const k=c<12?c:c-1,[lv,txt,,,em]=card[k],ph=ls.get('bingo2-foto-'+p+'-'+k);
+    h+=`<button class="c ${lv}${marks.has(k)?' on':''}" data-k="${k}" aria-label="${k+1}. ${txt}${marks.has(k)?', tachada':''}"><span class="dot"></span>${ph?`<img src="${ph}" alt="">`:''}<span class="n">${k+1}</span><span class="em">${em}</span><span class="t">${txt}</span><span class="st"><b>★</b>¡HECHO!</span></button>`;
+  }
+  $('grid').innerHTML=h;
+  $('carton').classList.toggle('locked',locked());
+  const r=calc(p,state[p].marks);
+  $('lines').innerHTML=r.ok.map((o,i)=>`<span class="${o?'ok':''}">${LNAMES[i]}</span>`).join('');
+  board();
+}
+function board(){
+  const a=calc('ella',state.ella.marks),b=calc('el',state.el.marks);
+  $('pts-ella').textContent=a.pts;$('pts-el').textContent=b.pts;
+  $('ln-ella').textContent=a.lines+(a.lines===1?' línea':' líneas');$('ln-el').textContent=b.lines+(b.lines===1?' línea':' líneas');
+  $('pl-ella').classList.toggle('me',me==='ella');$('pl-ella').classList.toggle('win',a.pts>b.pts);$('pl-el').classList.toggle('win',b.pts>a.pts);$('pl-el').classList.toggle('me',me==='el');
+  $('lead').textContent=a.pts===b.pts?(a.pts?'¡Empate!':'Que empiece el juego 🎯'):(a.pts>b.pts?'👩 Va ganando ella':'👨 Va ganando él');
+  for(const p of ['ella','el']){const n=calc(p,state[p].marks).lines;if(lastLines[p]>=0&&n>lastLines[p])(p===me&&party(60),toast(p===me?'🎁 ¡LÍNEA! +5 puntos':(p==='ella'?'👩 Ella':'👨 Él')+' acaba de cantar línea'));lastLines[p]=n;if(p===me&&n===12&&!bingoShown){bingoShown=1;party(120);toast('🎉 ¡¡BINGO!! Cartón completo 🎉')}}
+  clock();
+}
+function clock(){
+  const s=state[me]?.start;
+  if(!s){$('clock').textContent='⏰ La partida empieza con tu primera casilla y termina a las 20:00.';return}
+  if(locked()){$('clock').textContent='🏁 Partida terminada. Los cartones están cerrados.';return}
+  if((state[me].h??0)>=20){$('clock').textContent='🌙 Modo prueba: has empezado después de las 20:00, así que hoy no se cierra. Reinicia el cartón antes de jugar de verdad.';return}
+  const now=new Date(),end=new Date();end.setHours(20,0,0,0);const m=Math.max(0,Math.round((end-now)/60000));
+  $('clock').textContent=`⏰ Quedan ${Math.floor(m/60)} h ${m%60} min (fin a las 20:00)`;
+}
+function save(){
+  const s=state[me];s.t=Date.now();ls.set('bingo2-'+me,s);
+  if(db)db.doc('bingo2/'+me).set({marks:s.marks,start:s.start,h:s.h??null,t:s.t}).catch(()=>{});
+}
+function openSheet(k){
+  open=k;const [lv,txt,kind,dato]=CARDS[me][k],on=state[me].marks.includes(k),ph=ls.get('bingo2-foto-'+me+'-'+k);
+  $('s-lv').textContent=(k+1)+' · '+LV[lv];$('s-t').textContent=CARDS[me][k][4]+' '+txt;const lockd=kind===SAB&&!on;$('s-k').textContent=lockd?'🔒 ¿Sabías que…?':kind;$('s-d').textContent=lockd?'Táchala para desbloquear el secreto de este sitio.':dato;
+  const im=$('s-img');im.hidden=!ph;if(ph)im.src=ph;
+  const mk=$('s-mark');mk.textContent=locked()?'Partida cerrada':(on?'Desmarcar':'¡Tachar!');mk.disabled=locked();
+  $('sheet').hidden=false;$('s-mark').focus();
+}
+function closeSheet(){$('sheet').hidden=true;open=-1}
+
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openSheet(+b.dataset.k)});
+$('s-close').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('s-mark').addEventListener('click',()=>{
+  if(open<0||locked())return;const s=state[me],i=s.marks.indexOf(open);
+  if(i>=0)s.marks.splice(i,1);else{s.marks.push(open);if(!s.start){s.start=today();s.h=new Date().getHours()}}
+  const k=open,was=i>=0;closeSheet();save();render();if(!was){party(CARDS[me][k][0]==='d'?30:12);toast(CHEERS[CARDS[me][k][0]][Math.floor(Math.random()*3)])}
+  if(s.marks.includes(k)){const b=document.querySelector(`[data-k="${k}"]`);b&&b.focus()}
+});
+$('s-file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f||open<0)return;const k=open,img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{const c=document.createElement('canvas'),s=360/Math.max(img.width,img.height);c.width=img.width*s;c.height=img.height*s;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);
+    ls.set('bingo2-foto-'+me+'-'+k,d);openSheet(k);render();toast('📸 Foto guardada en este móvil')};
+  img.src=u;e.target.value='';
+});
+$('reset').addEventListener('click',()=>{$('confirm').hidden=false;$('reset').hidden=true;$('yes').focus()});
+$('no').addEventListener('click',()=>{$('confirm').hidden=true;$('reset').hidden=false});
+$('yes').addEventListener('click',()=>{
+  $('confirm').hidden=true;$('reset').hidden=false;
+  for(let k=0;k<24;k++)ls.del('bingo2-foto-'+me+'-'+k);
+  state[me]={marks:[],start:null,t:0};save();render();scrollTo({top:0,behavior:'smooth'});toast('🎄 Cartón reiniciado');
+});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{me=b.dataset.p;ls.set('bingo-yo',me);start()}));
+
+function start(){
+  $('chooser').hidden=true;$('carton').parentElement.hidden=false;$('extra').hidden=false;
+  for(const p of ['ella','el']){const l=ls.get('bingo2-'+p);if(l&&Array.isArray(l.marks))state[p]=l}
+  render();setInterval(()=>{clock();if(locked())$('carton').classList.add('locked')},30000);
+  connect();
+}
+async function connect(){
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db)return;
+  const seen={};
+  for(const p of ['ella','el']){
+    db.doc('bingo2/'+p).onSnapshot(snap=>{
+      if(!snap.exists){if(p===me&&!snap.metadata?.fromCache&&state[me].t)save();return}
+      const d=snap.data();if(!Array.isArray(d.marks))return;
+      const valid=d.marks.filter(k=>Number.isInteger(k)&&k>=0&&k<24);
+      if((d.t||0)>=(state[p].t||0)){state[p]={marks:valid,start:typeof d.start==='string'?d.start:null,h:Number.isInteger(d.h)?d.h:null,t:d.t||0};if(p===me)ls.set('bingo2-'+p,state[p])}
+      else if(p===me&&!snap.metadata?.fromCache)save();
+      if(!seen[p]){seen[p]=1;lastLines[p]=-1}
+      p===me?render():board();
+    },()=>{});
+  }
+}
+$('snow').innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;font-size:${8+(i*7)%12}px;animation-duration:${7+(i*5)%9}s;animation-delay:-${(i*3)%10}s">❄</i>`).join('');
+if(me){ls.set('bingo-yo',me);start()}else{$('carton').parentElement.hidden=true;$('extra').hidden=true;$('chooser').hidden=false;$('lead').textContent='';$('clock').textContent=''}
+}
+</script>
+</body>
+</html>
